@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sameer Sir's Speed Type Test</title>
+  <!-- Fonts: Nunito (title) + Fira Code (app) -->
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Nunito:wght@800&display=swap" rel="stylesheet">
+  <style>
+    /* ======= THEME TOKENS ======= */
+    :root {
+      /* Catppuccin Latte (light) */
+      --bg: #eff1f5;           /* base */
+      --panel: #e6e9ef;        /* mantle */
+      --text: #4c4f69;         /* text */
+      --muted: #7c7f93;        /* subtext0 */
+      --accent: #1e66f5;       /* blue */
+      --accent-2: #40a02b;     /* green */
+      --danger: #d20f39;       /* red */
+      --shadow: 0 10px 30px rgba(0,0,0,.06);
+      --ghost: rgba(0,0,0,.04);
+    }
+    :root[data-theme="gruvbox-dark"] {
+      /* Gruvbox Dark */
+      --bg: #1d2021;           /* bg0 */
+      --panel: #282828;        /* bg0_s */
+      --text: #ebdbb2;         /* fg1 */
+      --muted: #bdae93;        /* fg3 */
+      --accent: #83a598;       /* blue */
+      --accent-2: #b8bb26;     /* green */
+      --danger: #fb4934;       /* red */
+      --shadow: 0 14px 30px rgba(0,0,0,.35);
+      --ghost: rgba(235, 219, 178, .06);
+    }
+
+    /* ======= RESET & BASICS ======= */
+    *{ box-sizing: border-box }
+    html,body{ height:100% }
+    body{
+      margin:0; font-family: 'Fira Code', monospace; background:var(--bg); color:var(--text);
+      display:flex; flex-direction:column; align-items:center; gap:16px;
+    }
+    a{ color:var(--accent); text-decoration:none }
+    button{ font-family: inherit; cursor:pointer; }
+    .container{ width:min(1100px, 92vw); }
+
+    /* ======= TOP BAR ======= */
+    .topbar{ display:flex; align-items:center; justify-content:space-between; padding:14px 10px; }
+    .brand{ display:flex; align-items:center; gap:10px; }
+    .logo{ width:40px; height:40px; border-radius:12px; background:linear-gradient(145deg,#b3c7ff,#e5edff); color:#2b5cff; display:grid; place-items:center; font-weight:800; letter-spacing:.5px; box-shadow: var(--shadow); }
+    .title{ font-family:'Nunito', system-ui, sans-serif; font-weight:800; letter-spacing:.2px; }
+    .tagline{ position:absolute; left:50%; transform:translateX(-50%); font-style:italic; text-decoration: underline wavy currentColor; color:var(--muted); }
+
+    .actions{ display:flex; align-items:center; gap:8px; }
+    .icon-btn{ border:none; background:var(--panel); color:var(--text); padding:10px 12px; border-radius:14px; display:inline-flex; align-items:center; gap:8px; box-shadow: var(--shadow); }
+    .icon-btn:hover{ filter:brightness(1.05) }
+    .contact{ background:transparent; border:2px solid var(--accent); color:var(--accent); }
+
+    /* ======= CONTROLS ======= */
+    .controls{ background:var(--panel); padding:12px; border-radius:18px; box-shadow:var(--shadow); display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+    .control-group{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .chip{ border:none; background:var(--ghost); color:var(--text); padding:8px 12px; border-radius:12px; }
+    .chip[aria-pressed="true"]{ background:var(--accent); color:white; }
+
+    /* ======= WORDS AREA ======= */
+    .page{ background:var(--panel); border-radius:22px; padding:26px; box-shadow:var(--shadow); min-height:260px; }
+    .words{ user-select:none; font-size:22px; line-height:1.9; color:color-mix(in oklab, var(--text) 60%, transparent); }
+    .words .word{ margin-right:12px; position:relative; }
+    .words .word.current{ background: linear-gradient(transparent 65%, color-mix(in oklab, var(--accent) 30%, transparent) 0); border-radius:4px; }
+    .words .char.correct{ color: var(--text); }
+    .words .char.incorrect{ color: var(--danger); text-decoration: underline wavy var(--danger); }
+    .caret{ display:inline-block; width:2px; height:1.2em; background:var(--accent-2); position:relative; top:3px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink{ 50%{ opacity:0; } }
+
+    /* ======= STATS STRIP ======= */
+    .stats{ display:flex; gap:14px; flex-wrap:wrap; margin-top:14px; }
+    .stat{ flex:1 1 160px; background:var(--panel); padding:12px 14px; border-radius:14px; box-shadow:var(--shadow); }
+    .stat b{ font-weight:700 }
+
+    /* ======= INPUT (HIDDEN) ======= */
+    .hidden-input{ opacity:0; position:absolute; left:-9999px; }
+
+    /* ======= RESULT OVERLAY ======= */
+    .overlay{ position:fixed; inset:0; background: rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; padding:20px; }
+    .overlay .card{ background:var(--panel); color:var(--text); padding:26px; border-radius:22px; width:min(700px,90vw); box-shadow:var(--shadow); text-align:center; }
+    .big{ font-size:64px; font-weight:800; font-family:'Nunito', system-ui, sans-serif; margin:0; }
+
+    /* ======= BOTTOM LEFT CTA ======= */
+    .bottom-left{ position:fixed; left:12px; bottom:12px; }
+    .yamal{ border:none; background:#2b5cff20; color:#2b5cff; padding:10px 14px; border-radius:12px; box-shadow:var(--shadow) }
+
+    /* Responsive */
+    @media (max-width: 620px){ .tagline{ display:none } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" title="Sameer Test">ST</div>
+        <div class="title">Sameer Sir's Speed Type Test</div>
+      </div>
+      <div class="tagline">type like he's watching!</div>
+      <div class="actions">
+        <button class="icon-btn" id="infoBtn" title="Info">
+          <span>ℹ️</span>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="Theme: Catppuccin ↔ Gruvbox">🎨</button>
+        <a class="icon-btn contact" href="https://www.facebook.com/pranishacharya01/" target="_blank" rel="noreferrer">Contact</a>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls" role="toolbar" aria-label="Typing options">
+      <div class="control-group" id="modeGroup" aria-label="Corpus">
+        <span class="chip" disabled>Mode:</span>
+        <button class="chip" data-mode="words" aria-pressed="true" title="Words (A)">A</button>
+        <button class="chip" data-mode="punct" aria-pressed="false" title="More punctuation (@)">@</button>
+        <button class="chip" data-mode="numbers" aria-pressed="false" title="Numbers only (#)">#</button>
+        <button class="chip" data-mode="quotes" aria-pressed="false" title="Quotes (")">"</button>
+      </div>
+      <div class="control-group" id="timeGroup" aria-label="Time">
+        <span class="chip" disabled>⏱</span>
+        <button class="chip" data-time="15">15</button>
+        <button class="chip" data-time="30" aria-pressed="true">30</button>
+        <button class="chip" data-time="60">60</button>
+        <button class="chip" data-time="120">120</button>
+      </div>
+      <div class="control-group">
+        <button class="chip" id="restartBtn" title="Restart (Tab+Enter)">↻ Restart</button>
+      </div>
+    </div>
+
+    <!-- Typing Page -->
+    <div class="page">
+      <div id="words" class="words" aria-live="polite"></div>
+      <input id="hiddenInput" class="hidden-input" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <div class="stats">
+        <div class="stat" id="elapsed"><b>Time</b>: 0s</div>
+        <div class="stat" id="accuracy"><b>Accuracy</b>: 100%</div>
+        <div class="stat" id="wpm"><b>WPM</b>: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Overlay -->
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <p class="big" id="finalWpm">0 WPM</p>
+      <p id="finalAcc">Accuracy: 0%</p>
+      <p id="finalTime">Time: 0s</p>
+      <button class="icon-btn" id="overlayRestart">↻ Restart</button>
+      <p style="margin-top:10px;color:var(--muted)">Tip: Press <b>Tab + Enter</b> to restart quickly.</p>
+    </div>
+  </div>
+
+  <!-- Bottom-left CTA -->
+  <div class="bottom-left">
+    <a class="yamal" href="https://en.wikipedia.org/wiki/Lamine_Yamal" target="_blank" rel="noreferrer">Lamine Yamal — Wikipedia</a>
+  </div>
+
+  <script>
+    // ======= THEME =======
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeBtn');
+    const savedTheme = localStorage.getItem('sst-theme') || 'catppuccin-latte';
+    function applyTheme(name){
+      if(name === 'gruvbox-dark') root.setAttribute('data-theme','gruvbox-dark');
+      else root.removeAttribute('data-theme'); // catppuccin latte by default
+      localStorage.setItem('sst-theme', name);
+      themeBtn.textContent = name === 'gruvbox-dark' ? '🌙' : '☀️';
+      themeBtn.title = 'Theme: ' + (name === 'gruvbox-dark' ? 'Gruvbox Dark' : 'Catppuccin Latte');
+    }
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'gruvbox-dark' ? 'catppuccin-latte' : 'gruvbox-dark';
+      applyTheme(next);
+    });
+
+    // ======= INFO MODAL =======
+    const infoBtn = document.getElementById('infoBtn');
+    infoBtn.addEventListener('click', () => {
+      alert("Developers: Pranish Acharya, Yubin Bhattarai, Ninwan Latias, Ebson Shrestha\n\nSettings: Use 🎨 button for Catppuccin ↔ Gruvbox.\nContact: Facebook link on the right.");
+    });
+
+    // ======= WORD SOURCES =======
+    const WORDS = "time like code logic school faster debug array function system laptop keyboard lesson tunnel window river pencil energy camera galaxy cookie honest magic velvet silver tiger mango noodle shadow planet rocket coffee castle bottle mirror orange pizza music dream bright light quick zebra ninja pirate winter summer vector python java script earth cloud stone paper happy quiet brave focus burst".split(' ');
+    const NUMBERS = Array.from({length:200},(_,i)=>String(i+1));
+    const PUNCT_POOL = ".,!?;:-—()[]{}'\"".split("");
+    const QUOTES = [
+      "Stay hungry, stay foolish.",
+      "Talk is cheap. Show me the code.",
+      "Simplicity is the soul of efficiency.",
+      "First, solve the problem. Then, write the code.",
+      "Make it work, make it right, make it fast."
+    ];
+
+    // ======= STATE =======
+    const wordsEl = document.getElementById('words');
+    const hiddenInput = document.getElementById('hiddenInput');
+    const elapsedEl = document.getElementById('elapsed');
+    const accuracyEl = document.getElementById('accuracy');
+    const wpmEl = document.getElementById('wpm');
+    const overlay = document.getElementById('overlay');
+    const finalWpm = document.getElementById('finalWpm');
+    const finalAcc = document.getElementById('finalAcc');
+    const finalTime = document.getElementById('finalTime');
+
+    let config = { mode: 'words', duration: 30 };
+    let generated = [];
+    let currentWordIndex = 0;
+    let currentCharIndex = 0;
+    let timer = null; let startTime = null; let elapsed = 0;
+    let totalKeystrokes = 0; let correctKeystrokes = 0;
+
+    // ======= HELPERS =======
+    function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function makeWords(){
+      const out = [];
+      if(config.mode === 'numbers'){
+        for(let i=0;i<50;i++) out.push(rand(NUMBERS));
+      } else if(config.mode === 'punct'){
+        for(let i=0;i<50;i++){
+          let w = rand(WORDS);
+          if(Math.random() < 0.9) w += rand(PUNCT_POOL);
+          out.push(w);
+        }
+      } else if(config.mode === 'quotes'){
+        // flatten quotes into ~50 words
+        const q = rand(QUOTES);
+        return q.split(/\s+/).slice(0,50);
+      } else {
+        for(let i=0;i<50;i++) out.push(rand(WORDS));
+      }
+      return out;
+    }
+
+    function render(){
+      wordsEl.innerHTML = '';
+      generated.forEach((w,i)=>{
+        const spanWord = document.createElement('span');
+        spanWord.className = 'word' + (i===currentWordIndex?' current':'');
+        // build chars
+        const chars = w.split('');
+        chars.forEach((ch,j)=>{
+          const s = document.createElement('span');
+          s.textContent = ch;
+          s.className = 'char';
+          if(i < currentWordIndex){
+            // past word – mark by comparing with typed snapshot stored on element
+            const typed = spanWord.dataset.typed || '';
+            if(j < typed.length){
+              s.classList.add(typed[j] === ch ? 'correct' : 'incorrect');
+            }
+          }
+          spanWord.appendChild(s);
+        });
+        // add space visual after word except last
+        if(i < generated.length-1){
+          const space = document.createElement('span');
+          space.textContent = ' ';
+          space.className = 'char';
+          spanWord.appendChild(space);
+        }
+        wordsEl.appendChild(spanWord);
+      });
+      // caret at current position
+      placeCaret();
+    }
+
+    function placeCaret(){
+      // remove old carets
+      document.querySelectorAll('.caret').forEach(c=>c.remove());
+      const current = wordsEl.querySelectorAll('.word')[currentWordIndex];
+      if(!current) return;
+      const chars = current.querySelectorAll('.char');
+      const caret = document.createElement('span');
+      caret.className = 'caret';
+      const pos = Math.min(currentCharIndex, chars.length);
+      if(chars[pos]) chars[pos].before(caret); else current.appendChild(caret);
+    }
+
+    function reset(){
+      overlay.style.display = 'none';
+      hiddenInput.value = '';
+      currentWordIndex = 0; currentCharIndex = 0;
+      totalKeystrokes = 0; correctKeystrokes = 0; elapsed = 0; startTime = null;
+      stopTimer();
+      generated = makeWords();
+      render();
+      updateStats();
+      hiddenInput.focus({preventScroll:true});
+    }
+
+    function startTimer(){
+      if(timer) return;
+      startTime = performance.now();
+      timer = setInterval(()=>{
+        elapsed = Math.floor((performance.now() - startTime)/1000);
+        updateStats();
+        if(elapsed >= config.duration){ finish(); }
+      }, 100);
+    }
+    function stopTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+
+    function updateStats(){
+      elapsedEl.innerHTML = `<b>Time</b>: ${Math.min(elapsed, config.duration)}s / ${config.duration}s`;
+      const acc = totalKeystrokes ? Math.round((correctKeystrokes/totalKeystrokes)*100) : 100;
+      accuracyEl.innerHTML = `<b>Accuracy</b>: ${acc}%`;
+      const minutes = Math.max(elapsed,1)/60; // avoid /0
+      const wpm = Math.round((correctKeystrokes/5)/minutes);
+      wpmEl.innerHTML = `<b>WPM</b>: ${isFinite(wpm)?wpm:0}`;
+    }
+
+    function finish(){
+      stopTimer();
+      const acc = totalKeystrokes ? Math.round((correctKeystrokes/totalKeystrokes)*100) : 100;
+      const minutes = Math.max(config.duration,1)/60;
+      const wpm = Math.round((correctKeystrokes/5)/minutes);
+      finalWpm.textContent = `${wpm} WPM`;
+      finalAcc.textContent = `Accuracy: ${acc}%`;
+      finalTime.textContent = `Time: ${config.duration}s`;
+      overlay.style.display = 'flex';
+    }
+
+    // ======= INPUT HANDLING =======
+    document.addEventListener('keydown', (e)=>{
+      // global restart shortcut
+      if(e.key === 'Enter' && e.getModifierState('Tab')){ e.preventDefault(); reset(); return; }
+    });
+
+    wordsEl.addEventListener('click', ()=> hiddenInput.focus());
+    hiddenInput.addEventListener('input', (e)=>{
+      if(!startTime) startTimer();
+      const currentWord = generated[currentWordIndex] || '';
+      const val = e.target.value;
+      // per-keystroke stats
+      if(val.length > currentCharIndex){
+        // typed a new char
+        const ch = val[val.length-1];
+        totalKeystrokes++;
+        if(ch === currentWord[currentCharIndex]) correctKeystrokes++;
+      } else {
+        // backspace
+      }
+      currentCharIndex = val.length;
+      // preview current word correctness
+      const wordEl = wordsEl.querySelectorAll('.word')[currentWordIndex];
+      if(wordEl){
+        wordEl.dataset.typed = val;
+        wordEl.querySelectorAll('.char').forEach((s,i)=>{
+          if(i < val.length){
+            const expected = (currentWord + ' ')[i] || ' ';
+            if(s.textContent === ' '){ /* ignore */ }
+            if(val[i] === expected) s.classList.add('correct'); else s.classList.add('incorrect');
+          } else {
+            s.classList.remove('correct','incorrect');
+          }
+        });
+      }
+      // word completed on space OR end-of-word
+      if(val.endsWith(' ') || val.length === currentWord.length){
+        // move to next word when either matches or user hits space
+        if(val.endsWith(' ')) e.target.value = '';
+        if(!val.endsWith(' ') && val.length === currentWord.length){ e.target.value=''; }
+        currentWordIndex++; currentCharIndex = 0;
+        if(currentWordIndex >= generated.length){ finish(); return; }
+        render();
+      }
+      updateStats();
+    });
+
+    // ======= UI HOOKS =======
+    document.getElementById('overlayRestart').addEventListener('click', reset);
+    document.getElementById('restartBtn').addEventListener('click', reset);
+
+    // mode buttons
+    document.getElementById('modeGroup').addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-mode]'); if(!btn) return;
+      document.querySelectorAll('#modeGroup .chip[data-mode]').forEach(b=>b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      config.mode = btn.dataset.mode; reset();
+    });
+
+    // time buttons
+    document.getElementById('timeGroup').addEventListener('click', (e)=>{
+      const btn = e.target.closest('button[data-time]'); if(!btn) return;
+      document.querySelectorAll('#timeGroup .chip[data-time]').forEach(b=>b.setAttribute('aria-pressed','false'));
+      btn.setAttribute('aria-pressed','true');
+      config.duration = parseInt(btn.dataset.time,10); reset();
+    });
+
+    // kick off
+    reset();
+  </script>
+</body>
+</html>
+
